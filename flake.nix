@@ -31,6 +31,13 @@
             env.CGO_ENABLED = 0;
           };
 
+          testSource = pkgs.runCommand "polyclothes-go-test-source" { } ''
+            mkdir -p "$out/tests"
+            cp -r ${backend.src}/. "$out/"
+            cp -r ${./tests/integration} "$out/tests/integration"
+            ln -s ${backend.goModules} "$out/vendor"
+          '';
+
           frontend = pkgs.buildNpmPackage {
             pname = "polyclothes-frontend-assets";
             version = "0.1.0";
@@ -190,6 +197,23 @@
               exec caddy run --config ${caddyfile} --adapter caddyfile
             '';
           };
+
+          packages.test = pkgs.writeShellApplication {
+            name = "polyclothes-test";
+            runtimeInputs = with pkgs; [
+              go_1_26
+              stdenv.cc
+            ];
+            text = ''
+              cd ${testSource}
+              export CGO_ENABLED=1 GOTOOLCHAIN=local
+              if (( $# == 0 )); then
+                set -- -v -race -cover ./...
+              fi
+              exec go test -mod=vendor "$@"
+            '';
+          };
+
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
               go_1_26
