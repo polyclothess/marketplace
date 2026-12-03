@@ -26,7 +26,7 @@
               root = ./.;
               fileset = lib.fileset.unions [ ./go.mod ./go.sum ./cmd ./internal ];
             };
-            vendorHash = "sha256-tEl67R3sEyWGw3A/Snyds7+aJOTzyKZkzt0gOpnPd8c=";
+            vendorHash = "sha256-5E9wWsYlBEZ5rmWXCJBVP8PjUJ3HWoU7k+is4MmJ5PI=";
             subPackages = [ "cmd/api" "cmd/seed" ];
             env.CGO_ENABLED = 0;
           };
